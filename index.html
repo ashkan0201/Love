@@ -11,11 +11,10 @@
   :root{
     --serif: 'Cormorant Garamond', 'Playfair Display', Didot, 'Bodoni MT', Georgia, 'Times New Roman', serif;
     --sans: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    --fa: 'Vazirmatn', 'Sahel', 'Segoe UI', Tahoma, 'Noto Naskh Arabic', serif;
     --pink: #ffd3e0;
   }
   *{ box-sizing: border-box; }
-  html, body{ height: 100%; margin: 0; }
+  html, body{ height: 100%; margin: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   body{
     overflow: hidden;
     background: #050004;
@@ -64,15 +63,6 @@
     text-shadow: 0 0 22px rgba(255, 90, 140, .35);
   }
   .foot{ display: flex; flex-direction: column; align-items: center; gap: 9px; }
-  .verses{
-    margin: 0;
-    font-family: var(--fa);
-    font-size: clamp(12px, 1.35vw, 15px);
-    line-height: 1.85;
-    color: rgba(255, 226, 235, .66);
-    text-shadow: 0 1px 14px rgba(0, 0, 0, .85);
-    direction: rtl;
-  }
   .hint{
     margin: 0;
     font-family: var(--sans);
@@ -104,8 +94,7 @@
 <div class="ui">
   <p class="kicker">for kimiya</p>
   <div class="foot">
-    <p class="verses">دلم مثل این گلِ روشن، همیشه رو به تو می‌چرخد</p>
-    <p class="hint" id="hint">tap the rose</p>
+    <p class="hint" id="hint">tap the rose &middot; pinch to zoom</p>
   </div>
 </div>
 
@@ -271,15 +260,15 @@
       const n = sheet.normalAt(u, v);
 
       const dif = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-      const ao = mix(0.22, 1.0, smooth(0.0, 0.66, u)) * mix(0.42, 1.0, smooth(0.0, 0.62, t));
-      const sh = (0.26 + 1.0 * dif) * ao * rnd(0.88, 1.1);
+      const ao = mix(0.5, 1.05, smooth(0.0, 0.6, u)) * mix(0.62, 1.0, smooth(0.0, 0.5, t));
+      const sh = (0.55 + 0.85 * dif) * ao * rnd(0.9, 1.12);
 
-      let c = mix3(C.deep, C.crimson, smooth(0.0, 0.55, t));
-      c = mix3(c, C.rose, smooth(0.35, 0.95, u));
-      c = mix3(c, C.blush, Math.max(smooth(0.88, 1.0, u) * 0.6, smooth(0.86, 1.0, Math.abs(v)) * 0.45));
-      if (rng() < 0.012) c = mix3(c, C.gold, 0.6);
+      let c = mix3(C.deep, C.crimson, smooth(0.0, 0.45, t));
+      c = mix3(c, C.rose, smooth(0.25, 0.9, u));
+      c = mix3(c, C.blush, Math.max(smooth(0.85, 1.0, u) * 0.7, smooth(0.82, 1.0, Math.abs(v)) * 0.55));
+      if (rng() < 0.02) c = mix3(c, C.gold, 0.7);
 
-      const size = rng() < 0.04 ? rnd(1.2, 1.9) : rnd(0.6, 1.05);
+      const size = rng() < 0.05 ? rnd(1.3, 2.2) : rnd(0.7, 1.25);
       push(bloom, p, [c[0] * sh, c[1] * sh, c[2] * sh], [rng(), rnd(0, 0.55), size, 0]);
     }
 
@@ -304,24 +293,39 @@
    *  the rose head
    * ---------------------------------------------------------------- */
   function buildRose() {
-    const PETALS = 14;
+    const PETALS = 18;
     for (let i = 0; i < PETALS; i++) {
       const t = i / (PETALS - 1);
       const o = {
-        az: i * 2.399963229728653 + rnd(-0.1, 0.1),
-        root: 0.012 + 0.5 * Math.pow(t, 1.5) + rnd(-0.01, 0.01),
-        len: mix(0.34, 0.86, Math.pow(t, 0.72)) * rnd(0.94, 1.06),
-        phi0: mix(0.04, 1.06, Math.pow(t, 1.18)),
-        curl: mix(0.26, 1.25, Math.pow(t, 0.85)),
-        wid: mix(0.12, 0.32, Math.pow(t, 0.8)),
-        cup: mix(0.4, 0.14, t),
-        ruffle: mix(0.04, 0.15, t),
+        az: i * 2.399963229728653 + rnd(-0.12, 0.12),
+        root: 0.01 + 0.52 * Math.pow(t, 1.45) + rnd(-0.008, 0.008),
+        len: mix(0.30, 0.8, Math.pow(t, 0.7)) * rnd(0.94, 1.06),
+        phi0: mix(0.03, 0.98, Math.pow(t, 1.15)),
+        curl: mix(0.22, 0.92, Math.pow(t, 0.8)),
+        wid: mix(0.14, 0.33, Math.pow(t, 0.75)),
+        cup: mix(0.46, 0.18, t),
+        ruffle: mix(0.03, 0.14, t),
         ruffleFreq: rnd(9, 15),
         phase: rnd(0, TAU),
-        twist: rnd(-0.55, 0.55),
-        bow: mix(0.0, -0.12, t)
+        twist: rnd(-0.6, 0.6),
+        bow: mix(0.0, -0.1, t)
       };
-      addPetal(o, t, Math.round(mix(760, 1500, t)), Math.round(mix(7, 11, t)));
+      addPetal(o, t, Math.round(mix(1500, 3200, Math.pow(t, 0.6))), Math.round(mix(8, 12, t)));
+    }
+    buildCore();
+  }
+
+  /* the hot little knot in the middle of the rose */
+  function buildCore() {
+    for (let i = 0; i < 3600; i++) {
+      const a = rnd(0, TAU);
+      const r = Math.pow(rng(), 1.6) * 0.17;
+      const y = 0.14 + Math.pow(rng(), 1.25) * 0.36;
+      const p = [Math.cos(a) * r, y, Math.sin(a) * r];
+      let c = mix3(C.deep, C.crimson, rnd(0, 0.85));
+      c = mix3(c, C.rose, rnd(0, 0.4));
+      const sh = rnd(0.6, 1.15) * mix(1.0, 0.72, smooth(0.15, 0.5, y));
+      push(bloom, p, [c[0] * sh, c[1] * sh, c[2] * sh], [rng(), rnd(0, 0.6), rnd(0.7, 1.35), 0]);
     }
   }
 
@@ -411,16 +415,17 @@
       twist: rnd(-0.35, 0.35),
       bow: 0
     });
-    for (let i = 0; i < 1700; i++) {
+    for (let i = 0; i < 2200; i++) {
       const u = Math.pow(rng(), 0.8);
       const v = rng() * 2 - 1;
       const lp = sheet.at(u, v);
       const p = [lp[0] + origin[0], lp[1] + origin[1], lp[2] + origin[2]];
       const n = sheet.normalAt(u, v);
       const dif = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-      const sh = (0.3 + 0.9 * dif) * rnd(0.85, 1.1);
-      let c = mix3([0.10, 0.22, 0.09], C.leaf, rnd(0.2, 0.95));
-      if (Math.abs(v) < 0.14) c = mix3(c, [0.52, 0.62, 0.32], 0.55);
+      const sh = (0.45 + 0.85 * dif) * rnd(0.85, 1.1);
+      let c = mix3([0.10, 0.22, 0.09], C.leaf, rnd(0.25, 0.95));
+      if (Math.abs(v) < 0.14) c = mix3(c, [0.55, 0.66, 0.34], 0.6);
+      if (Math.abs(v) > 0.82) c = mix3(c, [0.62, 0.72, 0.40], 0.45 * smooth(0.82, 1.0, Math.abs(v)));
       push(bloom, p, [c[0] * sh, c[1] * sh, c[2] * sh], [rng(), rnd(0.2, 0.75), rnd(0.55, 1.0), 0]);
     }
   }
@@ -492,19 +497,19 @@
   }
 
   function buildHeart() {
-    const N = 2200;
+    const N = 3200;
     for (let i = 0; i < N; i++) {
       const th = rnd(0, TAU);
       const c = heartCurve(th);
-      const k = 1.16 * (1 + rnd(-0.01, 0.01));
+      const k = 1.3 * (1 + rnd(-0.012, 0.012));
       const p = [
         c[0] * k,
         c[1] * k + 0.36,
-        -0.9 + Math.sin(th * 3.0) * 0.03 + rnd(-0.05, 0.05)
+        -0.95 + Math.sin(th * 3.0) * 0.03 + rnd(-0.06, 0.06)
       ];
-      let col = mix3([1.0, 0.16, 0.36], [1.0, 0.62, 0.52], rng());
-      const sh = rnd(0.22, 0.6);
-      push(heart, p, [col[0] * sh, col[1] * sh, col[2] * sh], [rng(), rnd(0.3, 0.9), rnd(0.5, 1.0), 1]);
+      let col = mix3([1.0, 0.22, 0.42], [1.0, 0.72, 0.62], rng());
+      const sh = rnd(0.55, 1.1);
+      push(heart, p, [col[0] * sh, col[1] * sh, col[2] * sh], [rng(), rnd(0.3, 0.9), rnd(0.55, 1.1), 1]);
     }
   }
 
@@ -512,10 +517,42 @@
    *  background dust
    * ---------------------------------------------------------------- */
   function buildDust() {
-    for (let i = 0; i < 1100; i++) {
-      const p = [rnd(-4.4, 4.4), rnd(-3.4, 3.4), rnd(-3.2, 1.0)];
-      const c = mix3([0.6, 0.26, 0.4], [1.0, 0.78, 0.84], rng()).map((x) => x * rnd(0.12, 0.4));
-      push(dust, p, c, [rng(), rnd(0, 1.0), rnd(0.35, 0.9), 5]);
+    // fine nebula dust — two shells, so the depth reads
+    for (let i = 0; i < 3600; i++) {
+      const near = rng() < 0.55;
+      const spread = near ? 3.2 : 5.0;
+      const p = [rnd(-spread, spread), rnd(-spread * 0.8, spread * 0.8), rnd(-3.4, 1.0)];
+      let c = mix3([0.55, 0.20, 0.38], [1.0, 0.74, 0.86], rng());
+      if (rng() < 0.22) c = mix3(c, [0.55, 0.42, 1.0], 0.5);
+      if (rng() < 0.12) c = mix3(c, [1.0, 0.72, 0.34], 0.45);
+      c = c.map((x) => x * rnd(0.12, 0.52));
+      push(dust, p, c, [rng(), rnd(0, 1.0), rnd(0.3, 0.95), 5]);
+    }
+    // soft out-of-focus bokeh orbs drifting behind everything
+    for (let i = 0; i < 150; i++) {
+      const a = rnd(0, TAU);
+      const r = rnd(1.2, 3.6);
+      const p = [Math.cos(a) * r, rnd(-3.0, 3.0), Math.sin(a) * r - 0.6];
+      let c = mix3([0.95, 0.30, 0.52], [1.0, 0.80, 0.66], rng());
+      if (rng() < 0.3) c = mix3(c, [0.6, 0.45, 1.0], 0.55);
+      c = c.map((x) => x * rnd(0.10, 0.30));
+      push(dust, p, c, [rng(), rnd(0, 0.9), rnd(3.0, 6.5), 7]);
+    }
+    // twinkling stars
+    for (let i = 0; i < 900; i++) {
+      const a = rnd(0, TAU);
+      const r = rnd(2.0, 4.2);
+      const p = [Math.cos(a) * r, rnd(-4.0, 4.0), Math.sin(a) * r - 1.0];
+      const c = mix3([0.85, 0.62, 0.78], [1, 1, 1], rng()).map((x) => x * rnd(0.25, 0.7));
+      push(dust, p, c, [rng(), rnd(0, 1.0), rnd(0.3, 0.8), 8]);
+    }
+    // fireflies circling the rose
+    for (let i = 0; i < 620; i++) {
+      const a = rnd(0, TAU);
+      const r = rnd(0.85, 1.8);
+      const p = [Math.cos(a) * r, 0.36 + rnd(-0.5, 0.6), Math.sin(a) * r];
+      const c = mix3([1.0, 0.55, 0.72], [1, 1, 1], rng()).map((x) => x * rnd(0.5, 1.0));
+      push(dust, p, c, [rng(), rnd(0.3, 1.0), rnd(1.2, 2.2), 6]);
     }
   }
 
@@ -556,7 +593,7 @@
     return out;
   }
 
-  const FALL_N = 78;
+  const FALL_N = 170;
   const fallShape = fallPetalShape();
   const fallState = [];
   for (let i = 0; i < FALL_N; i++) {
@@ -617,14 +654,14 @@
         const xi = Math.floor(x);
         const yi = Math.floor(y);
         const a = data[(yi * cw + xi) * 4 + 3];
-        if (a < 110) continue;
+        if (a < 110 || rng() < 0.18) continue;
         const px = (x + rnd(-0.7, 0.7) - cw / 2) * unit;
         const py = (ch / 2 - y + rnd(-0.7, 0.7)) * unit;
         const nxn = px * 1.9;
         const p = [px, py, 0.22 - 0.30 * nxn * nxn + py * 0.05];
-        let col = mix3([1.0, 0.52, 0.66], [1.0, 0.95, 0.93], clamp(0.35 + Math.abs(px) * 2.2, 0, 1));
+        let col = mix3([1.0, 0.56, 0.7], [1.0, 0.98, 0.96], clamp(0.4 + Math.abs(px) * 2.2, 0, 1));
         if (rng() < 0.04) col = [1, 1, 1];
-        const sh = rnd(0.7, 1.0);
+        const sh = rnd(0.8, 1.05);
         out.push(
           p[0], p[1], p[2],
           col[0] * sh, col[1] * sh, col[2] * sh,
@@ -685,6 +722,16 @@
     '  vec3 p = mix(aPos, aPos2, uMorph);',
     '  if (kind > 0.5 && kind < 1.5) p *= 1.0 + 0.04 * sin(uTime * 1.15 + seed * 3.0);',
     '  if (kind > 2.5 && kind < 3.5) p.z += 0.015 * sin(uTime * 0.9 + p.x * 2.0);',
+    '  if (kind > 5.5) {',
+    '    float oa = uTime * (0.16 + 0.34 * hash(seed * 5.71)) + seed * 6.2831;',
+    '    float oc = cos(oa), os = sin(oa);',
+    '    p.xz = mat2(oc, -os, os, oc) * p.xz;',
+    '    p.y += 0.07 * sin(uTime * 1.2 + seed * 9.0);',
+    '  }',
+    '  if (kind > 6.5 && kind < 7.5) {',
+    '    p.y += 0.10 * sin(uTime * 0.24 + seed * 6.2831);',
+    '    p.x += 0.12 * cos(uTime * 0.17 + seed * 4.1);',
+    '  }',
     '  vec3 rel = p - HEAD;',
     '  float arc = sin(3.14159265 * uMorph);',
     '  float tw = arc * (0.8 + 0.9 * hash(seed * 17.31));',
@@ -703,19 +750,20 @@
     '  float ang = (1.0 - e) * 2.2;',
     '  float ca = cos(ang), sa = sin(ang);',
     '  from = vec3(from.x * ca - from.z * sa, from.y, from.x * sa + from.z * ca);',
-    '  p = mix(from, p, e);',
+    '  p = mix(from + uOffset, p, e);',
     '  float wob = 0.008 * (1.0 + 0.6 * sin(uTime * 0.6 + seed * 6.283));',
     '  p += wob * vec3(',
     '    sin(p.y * 1.9 + uTime * 0.55) + 0.55 * sin(p.z * 2.7 + p.x * 1.3 + uTime * 0.31),',
     '    sin(p.x * 2.2 + uTime * 0.47 + 1.7) + 0.55 * sin(p.z * 2.1 - uTime * 0.41),',
     '    sin(p.x * 2.9 + uTime * 0.37) + 0.55 * sin(p.y * 2.4 - uTime * 0.53));',
-    '  vec3 q = uRot * p;',
+    '  vec3 q = uRot * (p - uOffset) + uOffset;',
     '  float w = max(0.6, uDist - q.z);',
     '  gl_Position = vec4(q.x * uFocal / uAspect, q.y * uFocal, 0.0, w);',
     '  float breathe = 0.85 + 0.25 * sin(uTime * 1.9 + seed * 41.0);',
     '  gl_PointSize = max(1.0, uPx * aMeta.z * breathe * mix(0.4, 1.0, e) * (uDist / w));',
     '  vCol = aCol;',
     '  vA = uAlpha * mix(0.0, 1.0, e);',
+    '  if (kind > 7.5) vA *= 0.3 + 0.7 * (0.5 + 0.5 * sin(uTime * 2.3 + seed * 44.0));',
     '}'
   ].join('\n');
 
@@ -750,8 +798,8 @@
     '  float e = easeOut(clamp((uIntro - aMeta.y) / max(0.001, 1.0 - aMeta.y), 0.0, 1.0));',
     '  vec3 p = aPos * uScale + uOffset;',
     '  vec3 from = normalize(hash3(seed * 311.7 + 7.0) + vec3(0.0001)) * (1.8 + hash(seed * 91.3) * 1.8);',
-    '  p = mix(from, p, e);',
-    '  vec3 q = uRot * p;',
+    '  p = mix(from + uOffset, p, e);',
+    '  vec3 q = uRot * (p - uOffset) + uOffset;',
     '  float w = max(0.6, uDist - q.z);',
     '  gl_Position = vec4(q.x * uFocal / uAspect, q.y * uFocal, 0.0, w);',
     '  vCol = aCol;',
@@ -879,8 +927,11 @@
   const view = {
     W: 1, H: 1, dpr: 1, aspect: 1,
     halfH: 1.55, dist: 4.9, focal: 3.1,
-    bloomY: 0, textY: -1, textScale: 2.4, twoLines: false, px: 2
+    bloomY: 0, textY: -1, textScale: 2.4, twoLines: false, px: 2,
+    zoom: 1, zoomTarget: 1
   };
+
+  const ZMIN = 0.55, ZMAX = 3.4;
 
   function layout() {
     const W = window.innerWidth;
@@ -960,16 +1011,84 @@
     state.ty = (e.clientY / view.H) * 2 - 1;
   }, { passive: true });
 
+  /* ---- zoom: pinch, wheel / trackpad, keys ---- */
+  const pointers = new Map();
+  let pinchFrom = 0;
+  let pinchBase = 1;
+  let pinching = false;
+  let tap = null;
+
+  function spread() {
+    const it = pointers.values();
+    const a = it.next().value;
+    const b = it.next().value;
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  }
+  function setZoom(z) {
+    view.zoomTarget = clamp(z, ZMIN, ZMAX);
+  }
+
   // a tap / click anywhere on the rose (or page) starts the little show
   window.addEventListener('pointerdown', function (e) {
     state.tx = (e.clientX / view.W) * 2 - 1;
     state.ty = (e.clientY / view.H) * 2 - 1;
-    trigger();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      pinching = true;
+      pinchFrom = spread();
+      pinchBase = view.zoomTarget;
+      tap = null;
+    } else if (pointers.size === 1) {
+      tap = { x: e.clientX, y: e.clientY, t: performance.now() };
+    }
   }, { passive: true });
+
+  window.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinching && pointers.size >= 2 && pinchFrom > 8) {
+      setZoom(pinchBase * (spread() / pinchFrom));
+    }
+  }, { passive: true });
+
+  function release(e) {
+    const wasSingle = pointers.size === 1;
+    pointers.delete(e.pointerId);
+    if (wasSingle && !pinching && tap) {
+      const moved = Math.hypot(e.clientX - tap.x, e.clientY - tap.y);
+      if (moved < 14 && performance.now() - tap.t < 520) trigger();
+    }
+    if (pointers.size < 2) pinching = false;
+    if (pointers.size === 0) tap = null;
+  }
+  window.addEventListener('pointerup', release, { passive: true });
+  window.addEventListener('pointercancel', function (e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinching = false;
+    tap = null;
+  }, { passive: true });
+
+  window.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    setZoom(view.zoomTarget * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.06 : 0.0016)));
+  }, { passive: false });
+
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
+    window.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false });
+  });
 
   window.addEventListener('keydown', function (e) {
     if (e.key === ' ' || e.key === 'Enter') {
       trigger();
+      e.preventDefault();
+    } else if (e.key === '+' || e.key === '=' || e.key === 'ArrowUp') {
+      setZoom(view.zoomTarget * 1.18);
+      e.preventDefault();
+    } else if (e.key === '-' || e.key === '_' || e.key === 'ArrowDown') {
+      setZoom(view.zoomTarget / 1.18);
+      e.preventDefault();
+    } else if (e.key === '0') {
+      setZoom(1);
       e.preventDefault();
     }
   });
@@ -1025,9 +1144,10 @@
    *  render
    * ---------------------------------------------------------------- */
   function drawCloud(obj, count, opts) {
+    const shift = view.bloomY * (1 / view.zoom - 1);
     bindPoints(pointProg, obj, true);
     gl.uniform1f(pointProg.u.uScale, opts.scale || 1);
-    gl.uniform3f(pointProg.u.uOffset, opts.ox || 0, opts.oy || 0, opts.oz || 0);
+    gl.uniform3f(pointProg.u.uOffset, opts.ox || 0, (opts.oy || 0) + shift, opts.oz || 0);
     gl.uniform1f(pointProg.u.uAlpha, opts.alpha);
     gl.uniform1f(pointProg.u.uPx, opts.px === undefined ? view.px : opts.px);
     gl.uniform1f(pointProg.u.uMorph, opts.morph || 0);
@@ -1069,6 +1189,11 @@
     state.px += (state.tx - state.px) * Math.min(1, dt * 3.2);
     state.py += (state.ty - state.py) * Math.min(1, dt * 3.2);
     state.spin += dt * (0.22 + morph * 0.5);
+    view.zoom += (view.zoomTarget - view.zoom) * Math.min(1, dt * 8);
+
+    // zoom about the rose, not the middle of the screen
+    const focal = view.focal * view.zoom;
+    const shift = view.bloomY * (1 / view.zoom - 1);
 
     const yaw = state.spin + Math.sin(state.t * 0.22) * 0.26 + state.px * 0.5;
     const pitch = 0.46 + Math.sin(state.t * 0.17 + 1.1) * 0.05 + state.py * 0.2 - morph * 0.1;
@@ -1087,41 +1212,59 @@
     gl.uniform1f(pointProg.u.uTime, state.t);
     gl.uniform1f(pointProg.u.uIntro, state.intro);
     gl.uniform1f(pointProg.u.uDist, view.dist);
-    gl.uniform1f(pointProg.u.uFocal, view.focal);
+    gl.uniform1f(pointProg.u.uFocal, focal);
     gl.uniform1f(pointProg.u.uAspect, view.aspect);
 
     updateFalling(dt);
 
-    drawCloud(dustBuf, dustBuf.count, { alpha: 0.55, px: view.px * 0.85 });
-    drawCloud(heartBuf, heartBuf.count, { alpha: 0.5 * (1 - morph * 0.92), oy: view.bloomY });
+    drawCloud(dustBuf, dustBuf.count, { alpha: 0.6, px: view.px * 0.85, oy: view.bloomY });
+    drawCloud(heartBuf, heartBuf.count, { alpha: 0.8 * (1 - morph * 0.94), oy: view.bloomY });
+    // soft halo pass, then the rose itself
     drawCloud(bloomBuf, bloomBuf.count, {
-      alpha: 0.30 + 0.12 * morph,
+      alpha: 0.10 + 0.04 * morph,
+      px: view.px * 3.0,
       oy: view.bloomY,
       morph: morph,
       pulse: pulse,
       burst: burst
     });
-    drawCloud({ buf: fallVBO }, FALL_N * fallShape.length, { alpha: 0.55, px: view.px * 0.9 });
+    drawCloud(bloomBuf, bloomBuf.count, {
+      alpha: 0.40 + 0.12 * morph,
+      oy: view.bloomY,
+      morph: morph,
+      pulse: pulse,
+      burst: burst
+    });
+    drawCloud({ buf: fallVBO }, FALL_N * fallShape.length, { alpha: 0.7, px: view.px * 0.9 });
 
     gl.useProgram(lineProg.p);
     gl.uniformMatrix3fv(lineProg.u.uRot, false, rot);
     gl.uniform1f(lineProg.u.uIntro, state.intro);
     gl.uniform1f(lineProg.u.uDist, view.dist);
-    gl.uniform1f(lineProg.u.uFocal, view.focal);
+    gl.uniform1f(lineProg.u.uFocal, focal);
     gl.uniform1f(lineProg.u.uAspect, view.aspect);
     bindPoints(lineProg, ribBuf, false);
     gl.uniform1f(lineProg.u.uScale, 1);
-    gl.uniform3f(lineProg.u.uOffset, 0, view.bloomY, 0);
-    gl.uniform1f(lineProg.u.uAlpha, 0.3 * (1 - morph));
+    gl.uniform3f(lineProg.u.uOffset, 0, view.bloomY + shift, 0);
+    gl.uniform1f(lineProg.u.uAlpha, 0.18 * (1 - morph));
     gl.drawArrays(gl.LINES, 0, ribBuf.count);
 
     gl.useProgram(pointProg.p);
+    // the words turn like the rose itself — a slow full carousel spin
+    const ty = state.spin * 1.35 + 0.55 + Math.sin(state.t * 0.19) * 0.14 + state.px * 0.2;
+    const tp = 0.06 + Math.sin(state.t * 0.15) * 0.05 + state.py * 0.05;
+    const tcy = Math.cos(ty), tsy = Math.sin(ty);
+    const tcx = Math.cos(tp), tsx = Math.sin(tp);
+    gl.uniformMatrix3fv(pointProg.u.uRot, false,
+      [tcy, tsx * tsy, -tcx * tsy, 0, tcx, tsx, tsy, -tsx * tcy, tcx * tcy]);
+    const face = Math.max(0, tcy);
     const textBuf = view.twoLines ? textBufTwo : textBufOne;
     drawCloud(textBuf, textBuf.count, {
-      alpha: 0.85 + 0.1 * morph,
+      alpha: (0.16 + 0.84 * face) * (0.95 + 0.05 * morph),
       scale: view.textScale,
       oy: view.textY,
-      px: view.px * 0.8,
+      oz: -0.1,
+      px: view.px * 0.85,
       burst: burst * 0.35
     });
 
